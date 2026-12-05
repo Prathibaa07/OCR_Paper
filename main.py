@@ -16,16 +16,17 @@ def run_task1_research_table_extractor(conv, config):
     
     t0 = time.perf_counter()
     res = conv.convert(str(input_image))
+    pages = [page for _, page in res]
     latency_ms = round((time.perf_counter() - t0) * 1000, 2)
-    
-    page = res.pages[0]
+
+    page = pages[0]
     extracted_items = []
     svg_boxes = []
     
     for line in page.lines:
         text = line.text.strip()
-        conf = round(float(line.confidence), 3)
-        bbox = [int(v) for v in line.bbox]
+        conf = round(float(line.conf), 3)
+        bbox = [int(v) for v in line.box]
         extracted_items.append({"text": text, "confidence": conf, "bbox": bbox})
         
         x0, y0, x1, y1 = bbox
@@ -58,17 +59,18 @@ def run_task2_multipage_pdf_pipeline(conv, config):
     t0 = time.perf_counter()
     # Indra OCR multi-page PDF conversion
     res = conv.convert(str(input_pdf))
+    pages = [page for _, page in res]
     latency_ms = round((time.perf_counter() - t0) * 1000, 2)
-    
+
     pages_md = []
-    total_pages = len(res.pages)
-    
-    for idx, page in enumerate(res.pages[:3]):
+    total_pages = len(pages)
+
+    for idx, page in enumerate(pages[:3]):
         cleaned_blocks = []
         for blk in page.blocks:
             tag = getattr(blk, "tag", "Text")
             if tag not in ["Page-Footer", "Page-Header"]:
-                cleaned_blocks.append(blk.text.strip())
+                cleaned_blocks.append(str(blk.get("text", "")).strip())
         page_content = "\n\n".join(cleaned_blocks) if cleaned_blocks else page.markdown
         pages_md.append(f"## Page {idx+1} (Source: {page.source}, Latency: {page.timings.get('total_ms', 0)}ms)\n\n{page_content}")
             
@@ -86,8 +88,9 @@ def run_task3_multilingual_benchmark(conv, config):
     
     t0 = time.perf_counter()
     res = conv.convert(str(test_image))
+    pages = [page for _, page in res]
     indra_latency = round((time.perf_counter() - t0) * 1000, 2)
-    page = res.pages[0]
+    page = pages[0]
     indra_lines = len(page.lines)
     
     # Baseline comparison against legacy OCR engines (Tesseract / PP-OCR) on multilingual scans

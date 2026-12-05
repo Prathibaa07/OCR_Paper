@@ -13,7 +13,7 @@
       "input_file": "inputs/complex_research_paper.pdf",
       "output_md": "outputs/task2_structured_paper_knowledge_base.md"
     },
-    "task3_benchmark_showdown": {
+    "task3_multilingual_benchmark": {
       "test_image": "inputs/dense_benchmark_table_scan.png",
       "output_json": "outputs/task3_ocr_benchmark_showdown.json"
     }
